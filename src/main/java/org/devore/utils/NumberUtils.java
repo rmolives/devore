@@ -661,11 +661,46 @@ public class NumberUtils {
         if (isInt(y))
             return powInt(x, y.toBigInteger());
         Fraction exponent = approximateFraction(y.abs());
+        return powRational(x, exponent, y.signum() < 0);
+    }
+
+    /**
+     * x^(numerator/denominator)
+     *
+     * @param x           x
+     * @param numerator   exponent numerator
+     * @param denominator exponent denominator
+     * @return x^(numerator/denominator)
+     */
+    public static BigDecimal pow(BigDecimal x, BigInteger numerator, BigInteger denominator) {
+        if (denominator.signum() == 0)
+            throw new DevoreRuntimeException("幂指数分母不能为0");
+        if (denominator.signum() < 0) {
+            numerator = numerator.negate();
+            denominator = denominator.negate();
+        }
+        BigInteger gcd = numerator.gcd(denominator);
+        numerator = numerator.divide(gcd);
+        denominator = denominator.divide(gcd);
+        if (numerator.signum() == 0)
+            return BigDecimal.ONE;
+        boolean inverse = numerator.signum() < 0;
+        return powRational(x, new Fraction(numerator.abs(), denominator), inverse);
+    }
+
+    private static BigDecimal powRational(BigDecimal x, Fraction exponent, boolean inverse) {
+        if (x.compareTo(BigDecimal.ZERO) == 0) {
+            if (!inverse)
+                return BigDecimal.ZERO;
+            throw new DevoreRuntimeException("x^y要求但x为0时, y不能为负数, 实际x=0");
+        }
+        if (x.compareTo(BigDecimal.ONE) == 0)
+            return BigDecimal.ONE;
         if (x.compareTo(BigDecimal.ZERO) < 0
                 && !exponent.denominator.mod(BigInteger.valueOf(2)).equals(BigInteger.ONE))
             throw new DevoreRuntimeException("x^y要求但y为非整数且分母为偶数时, x不能为负数, 实际x="
-                    + plain(x) + ", y=" + plain(y) + ", 近似指数分母=" + exponent.denominator);
-        BigDecimal exact = powRationalExact(x.abs(), exponent, y.signum() < 0);
+                    + plain(x) + ", 指数分母=" + exponent.denominator);
+        BigDecimal exact = powRationalExact(x.abs(), exponent, inverse);
         if (exact != null) {
             if (x.compareTo(BigDecimal.ZERO) < 0 && exponent.numerator.testBit(0))
                 exact = exact.negate();
@@ -673,8 +708,8 @@ public class NumberUtils {
         }
         BigDecimal exponentValue = divide(new BigDecimal(exponent.numerator), new BigDecimal(exponent.denominator));
         if (x.compareTo(BigDecimal.ZERO) > 0)
-            return powPositiveBase(x, exponentValue, y.signum() < 0);
-        BigDecimal result = powPositiveBase(x.abs(), exponentValue, y.signum() < 0);
+            return powPositiveBase(x, exponentValue, inverse);
+        BigDecimal result = powPositiveBase(x.abs(), exponentValue, inverse);
         if (exponent.numerator.testBit(0))
             result = result.negate();
         return result;

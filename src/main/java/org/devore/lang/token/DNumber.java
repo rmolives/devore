@@ -361,6 +361,16 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber sqrt() {
+        if (this instanceof DFraction) {
+            DFraction fraction = (DFraction) this;
+            if (fraction.numerator.signum() >= 0) {
+                BigInteger numeratorRoot = NumberUtils.sqrt(new BigDecimal(fraction.numerator)).toBigInteger();
+                BigInteger denominatorRoot = NumberUtils.sqrt(new BigDecimal(fraction.denominator)).toBigIntegerExact();
+                if (numeratorRoot.multiply(numeratorRoot).equals(fraction.numerator)
+                        && denominatorRoot.multiply(denominatorRoot).equals(fraction.denominator))
+                    return DNumber.valueOf(numeratorRoot, denominatorRoot);
+            }
+        }
         return DNumber.valueOf(NumberUtils.sqrt(this.toBigDecimal()));
     }
 
@@ -379,6 +389,10 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber pow(DNumber n) {
+        if (n instanceof DFraction) {
+            DFraction fraction = (DFraction) n;
+            return DNumber.valueOf(NumberUtils.pow(this.toBigDecimal(), fraction.numerator, fraction.denominator));
+        }
         return DNumber.valueOf(NumberUtils.pow(this.toBigDecimal(), n.toBigDecimal()));
     }
 
