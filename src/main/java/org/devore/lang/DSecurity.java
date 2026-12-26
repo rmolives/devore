@@ -3,7 +3,6 @@ package org.devore.lang;
 import org.devore.exception.DevoreRuntimeException;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -19,14 +18,6 @@ public class DSecurity {
      */
     public DSecurity(List<Restriction> restrictions) {
         this.restrictions = restrictions;
-    }
-
-    /**
-     * 创建默认安全配置，默认限制全部敏感操作
-     */
-    public DSecurity() {
-        this.restrictions = new ArrayList<>(Arrays.asList(Restriction.FILE, Restriction.THREAD,
-                Restriction.EXEC, Restriction.SECURITY));
     }
 
     /**
@@ -120,7 +111,7 @@ public class DSecurity {
     /**
      * 安全限制类型
      */
-    public static enum Restriction {
+    public enum Restriction {
         FILE,       // 文件操作
         EXEC,       // 执行操作
         THREAD,     // 并发
