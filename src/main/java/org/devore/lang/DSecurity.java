@@ -78,7 +78,7 @@ public class DSecurity {
         while (temp != null && (temp.security == null || !temp.security.contains(restriction)))
             temp = temp.father;
         if (temp != null)
-            throw new DevoreRuntimeException("当前环境禁止<"  + restriction.toString() + ">操作.");
+            throw new DevoreRuntimeException("当前环境禁止<"  + restriction.toString() + ">操作");
     }
 
     /**
