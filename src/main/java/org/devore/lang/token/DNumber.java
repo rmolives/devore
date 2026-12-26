@@ -23,6 +23,11 @@ public abstract class DNumber extends DToken {
         return new DInt(n);
     }
 
+    public static DNumber valueOf(BigInteger numerator, BigInteger denominator) {
+        if (denominator.equals(BigInteger.ONE)) return valueOf(numerator);
+        return new DFraction(numerator, denominator);
+    }
+
     public static DNumber valueOf(BigDecimal n) {
         return NumberUtils.isInt(n) ? new DInt(n.toBigInteger()) : new DFloat(n.stripTrailingZeros());
     }
@@ -34,6 +39,7 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber add(DNumber a) {
+        if (isExact(this) && isExact(a)) return add(exact(this), exact(a), false, false);
         return DNumber.valueOf(this.toBigDecimal().add(a.toBigDecimal()));
     }
 
@@ -44,6 +50,7 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber sub(DNumber a) {
+        if (isExact(this) && isExact(a)) return add(exact(this), exact(a), true, false);
         return DNumber.valueOf(this.toBigDecimal().subtract(a.toBigDecimal()));
     }
 
@@ -54,6 +61,7 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber mul(DNumber a) {
+        if (isExact(this) && isExact(a)) return add(exact(this), exact(a), false, true);
         return DNumber.valueOf(this.toBigDecimal().multiply(a.toBigDecimal()));
     }
 
@@ -66,7 +74,31 @@ public abstract class DNumber extends DToken {
     public DNumber div(DNumber a) {
         if (a.toBigDecimal().compareTo(BigDecimal.ZERO) == 0)
             throw new DevoreRuntimeException("除数不能为0, 被除数=" + this + ", 除数=" + a);
+        if (isExact(this) && isExact(a)) {
+            java.math.BigInteger[] left = exact(this), right = exact(a);
+            return valueOf(left[0].multiply(right[1]), left[1].multiply(right[0]));
+        }
         return DNumber.valueOf(NumberUtils.divide(this.toBigDecimal(), a.toBigDecimal()));
+    }
+
+    private static boolean isExact(DNumber n) { return n instanceof DInt || n instanceof DFraction; }
+
+    private static java.math.BigInteger[] exact(DNumber n) {
+        return n instanceof DFraction
+                ? new java.math.BigInteger[]{((DFraction) n).numerator, ((DFraction) n).denominator}
+                : new java.math.BigInteger[]{((DInt) n).num, java.math.BigInteger.ONE};
+    }
+
+    private DNumber add(java.math.BigInteger[] a, java.math.BigInteger[] b, boolean subtract, boolean multiply) {
+        java.math.BigInteger numerator;
+        java.math.BigInteger denominator;
+        if (multiply) {
+            numerator = a[0].multiply(b[0]); denominator = a[1].multiply(b[1]);
+        } else {
+            numerator = a[0].multiply(b[1]).add((subtract ? b[0].negate() : b[0]).multiply(a[1]));
+            denominator = a[1].multiply(b[1]);
+        }
+        return valueOf(numerator, denominator);
     }
 
     /**

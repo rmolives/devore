@@ -1105,6 +1105,8 @@ public class CoreModule extends DModule {
                 DBool.valueOf(args.get(0) instanceof DBool)), 1, false);
         dEnv.addTokenProcedure("float?", ((args, env) ->
                 DBool.valueOf(args.get(0) instanceof DFloat)), 1, false);
+        dEnv.addTokenProcedure("fraction?", ((args, env) ->
+                DBool.valueOf(args.get(0) instanceof DFraction)), 1, false);
         dEnv.addTokenProcedure("int?", ((args, env) ->
                 DBool.valueOf(args.get(0) instanceof DInt)), 1, false);
         dEnv.addTokenProcedure("list?", ((args, env) ->

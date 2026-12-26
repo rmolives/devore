@@ -6,6 +6,7 @@
 * number：
     * int：整数
     * float：浮点数
+    * fraction：分数（精确有理数，格式为分子/分母）
 * list：列表
 * macro：宏
 * procedure：过程
@@ -44,6 +45,16 @@
 * 返回值：是否为float类型
 * 返回类型：bool
 * 示例：(float? 3)
+
+## fraction?
+
+* 作用：判断是否为fraction类型
+* 参数数量：1
+* 参数作用：内容
+* 参数类型：token
+* 返回值：是否为fraction类型
+* 返回类型：bool
+* 示例：(fraction? 1/2)
 
 ## int?
 
