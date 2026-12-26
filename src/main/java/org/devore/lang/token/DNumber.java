@@ -75,7 +75,7 @@ public abstract class DNumber extends DToken {
         if (a.toBigDecimal().compareTo(BigDecimal.ZERO) == 0)
             throw new DevoreRuntimeException("除数不能为0, 被除数=" + this + ", 除数=" + a);
         if (isExact(this) && isExact(a)) {
-            java.math.BigInteger[] left = exact(this), right = exact(a);
+            BigInteger[] left = exact(this), right = exact(a);
             return valueOf(left[0].multiply(right[1]), left[1].multiply(right[0]));
         }
         return DNumber.valueOf(NumberUtils.divide(this.toBigDecimal(), a.toBigDecimal()));
@@ -83,21 +83,20 @@ public abstract class DNumber extends DToken {
 
     private static boolean isExact(DNumber n) { return n instanceof DInt || n instanceof DFraction; }
 
-    private static java.math.BigInteger[] exact(DNumber n) {
+    private static BigInteger[] exact(DNumber n) {
         return n instanceof DFraction
-                ? new java.math.BigInteger[]{((DFraction) n).numerator, ((DFraction) n).denominator}
-                : new java.math.BigInteger[]{((DInt) n).num, java.math.BigInteger.ONE};
+                ? new BigInteger[]{((DFraction) n).numerator, ((DFraction) n).denominator}
+                : new BigInteger[]{((DInt) n).num, BigInteger.ONE};
     }
 
-    private DNumber add(java.math.BigInteger[] a, java.math.BigInteger[] b, boolean subtract, boolean multiply) {
-        java.math.BigInteger numerator;
-        java.math.BigInteger denominator;
-        if (multiply) {
-            numerator = a[0].multiply(b[0]); denominator = a[1].multiply(b[1]);
-        } else {
+    private DNumber add(BigInteger[] a, BigInteger[] b, boolean subtract, boolean multiply) {
+        BigInteger numerator;
+        BigInteger denominator;
+        if (multiply)
+            numerator = a[0].multiply(b[0]);
+        else
             numerator = a[0].multiply(b[1]).add((subtract ? b[0].negate() : b[0]).multiply(a[1]));
-            denominator = a[1].multiply(b[1]);
-        }
+        denominator = a[1].multiply(b[1]);
         return valueOf(numerator, denominator);
     }
 
