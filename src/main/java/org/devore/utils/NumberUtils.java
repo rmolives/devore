@@ -761,6 +761,20 @@ public class NumberUtils {
     }
 
     /**
+     * 将有限小数近似为分数，并保留符号。
+     *
+     * @param value 有限小数
+     * @return 分子、分母
+     */
+    public static BigInteger[] approximateFractionParts(BigDecimal value) {
+        if (value.signum() == 0)
+            return new BigInteger[]{BigInteger.ZERO, BigInteger.ONE};
+        Fraction fraction = approximateFraction(value.abs());
+        BigInteger numerator = value.signum() < 0 ? fraction.numerator.negate() : fraction.numerator;
+        return new BigInteger[]{numerator, fraction.denominator};
+    }
+
+    /**
      * 正底数幂
      *
      * @param x        正底数

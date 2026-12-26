@@ -29,7 +29,16 @@ public abstract class DNumber extends DToken {
     }
 
     public static DNumber valueOf(BigDecimal n) {
-        return NumberUtils.isInt(n) ? new DInt(n.toBigInteger()) : new DFloat(n.stripTrailingZeros());
+        if (NumberUtils.isInt(n)) return new DInt(n.toBigInteger());
+        BigInteger[] fraction = NumberUtils.approximateFractionParts(n);
+        if (fraction[0].compareTo(BigInteger.valueOf(1000)) > 0 || fraction[1].compareTo(BigInteger.valueOf(1000)) > 0
+        || fraction[0].compareTo(BigInteger.valueOf(-1000)) < 0 || fraction[1].compareTo(BigInteger.valueOf(-1000)) < 0)
+            return floatValueOf(n);
+        return valueOf(fraction[0], fraction[1]);
+    }
+
+    public static DNumber floatValueOf(BigDecimal n) {
+        return new DFloat(n.stripTrailingZeros());
     }
 
     /**
@@ -364,7 +373,7 @@ public abstract class DNumber extends DToken {
             DFraction fraction = (DFraction) this;
             if (fraction.numerator.signum() >= 0) {
                 BigInteger numeratorRoot = NumberUtils.sqrt(new BigDecimal(fraction.numerator)).toBigInteger();
-                BigInteger denominatorRoot = NumberUtils.sqrt(new BigDecimal(fraction.denominator)).toBigIntegerExact();
+                BigInteger denominatorRoot = NumberUtils.sqrt(new BigDecimal(fraction.denominator)).toBigInteger();
                 if (numeratorRoot.multiply(numeratorRoot).equals(fraction.numerator)
                         && denominatorRoot.multiply(denominatorRoot).equals(fraction.denominator))
                     return DNumber.valueOf(numeratorRoot, denominatorRoot);

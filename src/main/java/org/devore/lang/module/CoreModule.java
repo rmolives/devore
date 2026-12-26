@@ -176,7 +176,7 @@ public class CoreModule extends DModule {
         dEnv.addTokenProcedure("read-int", ((args, env) ->
                 DNumber.valueOf(env.io.scanner.nextBigInteger())), 0, false);
         dEnv.addTokenProcedure("read-float", ((args, env) ->
-                DNumber.valueOf(env.io.scanner.nextBigDecimal())), 0, false);
+                DNumber.floatValueOf(env.io.scanner.nextBigDecimal())), 0, false);
         dEnv.addTokenProcedure("read-bool", ((args, env) ->
                 DBool.valueOf(env.io.scanner.nextBoolean())), 0, false);
         dEnv.addTokenProcedure("read", ((args, env) ->
