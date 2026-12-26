@@ -661,46 +661,11 @@ public class NumberUtils {
         if (isInt(y))
             return powInt(x, y.toBigInteger());
         Fraction exponent = approximateFraction(y.abs());
-        return powRational(x, exponent, y.signum() < 0);
-    }
-
-    /**
-     * x^(numerator/denominator)
-     *
-     * @param x           x
-     * @param numerator   exponent numerator
-     * @param denominator exponent denominator
-     * @return x^(numerator/denominator)
-     */
-    public static BigDecimal pow(BigDecimal x, BigInteger numerator, BigInteger denominator) {
-        if (denominator.signum() == 0)
-            throw new DevoreRuntimeException("幂指数分母不能为0");
-        if (denominator.signum() < 0) {
-            numerator = numerator.negate();
-            denominator = denominator.negate();
-        }
-        BigInteger gcd = numerator.gcd(denominator);
-        numerator = numerator.divide(gcd);
-        denominator = denominator.divide(gcd);
-        if (numerator.signum() == 0)
-            return BigDecimal.ONE;
-        boolean inverse = numerator.signum() < 0;
-        return powRational(x, new Fraction(numerator.abs(), denominator), inverse);
-    }
-
-    private static BigDecimal powRational(BigDecimal x, Fraction exponent, boolean inverse) {
-        if (x.compareTo(BigDecimal.ZERO) == 0) {
-            if (!inverse)
-                return BigDecimal.ZERO;
-            throw new DevoreRuntimeException("x^y要求但x为0时, y不能为负数, 实际x=0");
-        }
-        if (x.compareTo(BigDecimal.ONE) == 0)
-            return BigDecimal.ONE;
         if (x.compareTo(BigDecimal.ZERO) < 0
                 && !exponent.denominator.mod(BigInteger.valueOf(2)).equals(BigInteger.ONE))
             throw new DevoreRuntimeException("x^y要求但y为非整数且分母为偶数时, x不能为负数, 实际x="
-                    + plain(x) + ", 指数分母=" + exponent.denominator);
-        BigDecimal exact = powRationalExact(x.abs(), exponent, inverse);
+                    + plain(x) + ", y=" + plain(y) + ", 近似指数分母=" + exponent.denominator);
+        BigDecimal exact = powRationalExact(x.abs(), exponent, y.signum() < 0);
         if (exact != null) {
             if (x.compareTo(BigDecimal.ZERO) < 0 && exponent.numerator.testBit(0))
                 exact = exact.negate();
@@ -708,8 +673,8 @@ public class NumberUtils {
         }
         BigDecimal exponentValue = divide(new BigDecimal(exponent.numerator), new BigDecimal(exponent.denominator));
         if (x.compareTo(BigDecimal.ZERO) > 0)
-            return powPositiveBase(x, exponentValue, inverse);
-        BigDecimal result = powPositiveBase(x.abs(), exponentValue, inverse);
+            return powPositiveBase(x, exponentValue, y.signum() < 0);
+        BigDecimal result = powPositiveBase(x.abs(), exponentValue, y.signum() < 0);
         if (exponent.numerator.testBit(0))
             result = result.negate();
         return result;
@@ -758,20 +723,6 @@ public class NumberUtils {
         BigInteger numerator = value.movePointRight(scale).toBigInteger();
         BigInteger gcd = gcd(numerator, denominator);
         return new Fraction(numerator.divide(gcd), denominator.divide(gcd));
-    }
-
-    /**
-     * 将有限小数近似为分数，并保留符号。
-     *
-     * @param value 有限小数
-     * @return 分子、分母
-     */
-    public static BigInteger[] approximateFractionParts(BigDecimal value) {
-        if (value.signum() == 0)
-            return new BigInteger[]{BigInteger.ZERO, BigInteger.ONE};
-        Fraction fraction = approximateFraction(value.abs());
-        BigInteger numerator = value.signum() < 0 ? fraction.numerator.negate() : fraction.numerator;
-        return new BigInteger[]{numerator, fraction.denominator};
     }
 
     /**

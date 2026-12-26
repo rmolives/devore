@@ -23,22 +23,8 @@ public abstract class DNumber extends DToken {
         return new DInt(n);
     }
 
-    public static DNumber valueOf(BigInteger numerator, BigInteger denominator) {
-        if (denominator.equals(BigInteger.ONE)) return valueOf(numerator);
-        return new DFraction(numerator, denominator);
-    }
-
     public static DNumber valueOf(BigDecimal n) {
-        if (NumberUtils.isInt(n)) return new DInt(n.toBigInteger());
-        BigInteger[] fraction = NumberUtils.approximateFractionParts(n);
-        if (fraction[0].compareTo(BigInteger.valueOf(1000)) > 0 || fraction[1].compareTo(BigInteger.valueOf(1000)) > 0
-        || fraction[0].compareTo(BigInteger.valueOf(-1000)) < 0 || fraction[1].compareTo(BigInteger.valueOf(-1000)) < 0)
-            return floatValueOf(n);
-        return valueOf(fraction[0], fraction[1]);
-    }
-
-    public static DNumber floatValueOf(BigDecimal n) {
-        return new DFloat(n.stripTrailingZeros());
+        return NumberUtils.isInt(n) ? new DInt(n.toBigInteger()) : new DFloat(n.stripTrailingZeros());
     }
 
     /**
@@ -48,7 +34,6 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber add(DNumber a) {
-        if (isExact(this) && isExact(a)) return add(exact(this), exact(a), false, false);
         return DNumber.valueOf(this.toBigDecimal().add(a.toBigDecimal()));
     }
 
@@ -59,7 +44,6 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber sub(DNumber a) {
-        if (isExact(this) && isExact(a)) return add(exact(this), exact(a), true, false);
         return DNumber.valueOf(this.toBigDecimal().subtract(a.toBigDecimal()));
     }
 
@@ -70,7 +54,6 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber mul(DNumber a) {
-        if (isExact(this) && isExact(a)) return add(exact(this), exact(a), false, true);
         return DNumber.valueOf(this.toBigDecimal().multiply(a.toBigDecimal()));
     }
 
@@ -83,30 +66,7 @@ public abstract class DNumber extends DToken {
     public DNumber div(DNumber a) {
         if (a.toBigDecimal().compareTo(BigDecimal.ZERO) == 0)
             throw new DevoreRuntimeException("除数不能为0, 被除数=" + this + ", 除数=" + a);
-        if (isExact(this) && isExact(a)) {
-            BigInteger[] left = exact(this), right = exact(a);
-            return valueOf(left[0].multiply(right[1]), left[1].multiply(right[0]));
-        }
         return DNumber.valueOf(NumberUtils.divide(this.toBigDecimal(), a.toBigDecimal()));
-    }
-
-    private static boolean isExact(DNumber n) { return n instanceof DInt || n instanceof DFraction; }
-
-    private static BigInteger[] exact(DNumber n) {
-        return n instanceof DFraction
-                ? new BigInteger[]{((DFraction) n).numerator, ((DFraction) n).denominator}
-                : new BigInteger[]{((DInt) n).num, BigInteger.ONE};
-    }
-
-    private DNumber add(BigInteger[] a, BigInteger[] b, boolean subtract, boolean multiply) {
-        BigInteger numerator;
-        BigInteger denominator;
-        if (multiply)
-            numerator = a[0].multiply(b[0]);
-        else
-            numerator = a[0].multiply(b[1]).add((subtract ? b[0].negate() : b[0]).multiply(a[1]));
-        denominator = a[1].multiply(b[1]);
-        return valueOf(numerator, denominator);
     }
 
     /**
@@ -369,16 +329,6 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber sqrt() {
-        if (this instanceof DFraction) {
-            DFraction fraction = (DFraction) this;
-            if (fraction.numerator.signum() >= 0) {
-                BigInteger numeratorRoot = NumberUtils.sqrt(new BigDecimal(fraction.numerator)).toBigInteger();
-                BigInteger denominatorRoot = NumberUtils.sqrt(new BigDecimal(fraction.denominator)).toBigInteger();
-                if (numeratorRoot.multiply(numeratorRoot).equals(fraction.numerator)
-                        && denominatorRoot.multiply(denominatorRoot).equals(fraction.denominator))
-                    return DNumber.valueOf(numeratorRoot, denominatorRoot);
-            }
-        }
         return DNumber.valueOf(NumberUtils.sqrt(this.toBigDecimal()));
     }
 
@@ -397,10 +347,6 @@ public abstract class DNumber extends DToken {
      * @return 结果
      */
     public DNumber pow(DNumber n) {
-        if (n instanceof DFraction) {
-            DFraction fraction = (DFraction) n;
-            return DNumber.valueOf(NumberUtils.pow(this.toBigDecimal(), fraction.numerator, fraction.denominator));
-        }
         return DNumber.valueOf(NumberUtils.pow(this.toBigDecimal(), n.toBigDecimal()));
     }
 

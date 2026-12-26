@@ -5,10 +5,7 @@
 * bool：布尔值（true/false）
 * number：
     * int：整数
-    * float：浮点数（由 `read-float` 读取）
-    * fraction：分数（精确有理数，格式为分子/分母）
-
-可精确表示的有限小数会转换为 fraction。循环小数，以及无法在当前计算精度下精确表示的结果，会保留为 float；显式读取的 float 也仍为 float。
+    * float：浮点数
 * list：列表
 * macro：宏
 * procedure：过程
@@ -47,16 +44,6 @@
 * 返回值：是否为float类型
 * 返回类型：bool
 * 示例：(float? 3)
-
-## fraction?
-
-* 作用：判断是否为fraction类型
-* 参数数量：1
-* 参数作用：内容
-* 参数类型：token
-* 返回值：是否为fraction类型
-* 返回类型：bool
-* 示例：(fraction? 1/2)
 
 ## int?
 

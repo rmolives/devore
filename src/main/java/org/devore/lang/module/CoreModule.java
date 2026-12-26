@@ -176,7 +176,7 @@ public class CoreModule extends DModule {
         dEnv.addTokenProcedure("read-int", ((args, env) ->
                 DNumber.valueOf(env.io.scanner.nextBigInteger())), 0, false);
         dEnv.addTokenProcedure("read-float", ((args, env) ->
-                DNumber.floatValueOf(env.io.scanner.nextBigDecimal())), 0, false);
+                DNumber.valueOf(env.io.scanner.nextBigDecimal())), 0, false);
         dEnv.addTokenProcedure("read-bool", ((args, env) ->
                 DBool.valueOf(env.io.scanner.nextBoolean())), 0, false);
         dEnv.addTokenProcedure("read", ((args, env) ->
@@ -1105,8 +1105,6 @@ public class CoreModule extends DModule {
                 DBool.valueOf(args.get(0) instanceof DBool)), 1, false);
         dEnv.addTokenProcedure("float?", ((args, env) ->
                 DBool.valueOf(args.get(0) instanceof DFloat)), 1, false);
-        dEnv.addTokenProcedure("fraction?", ((args, env) ->
-                DBool.valueOf(args.get(0) instanceof DFraction)), 1, false);
         dEnv.addTokenProcedure("int?", ((args, env) ->
                 DBool.valueOf(args.get(0) instanceof DInt)), 1, false);
         dEnv.addTokenProcedure("list?", ((args, env) ->

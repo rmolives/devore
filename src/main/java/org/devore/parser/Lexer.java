@@ -184,21 +184,6 @@ public class Lexer {
                 BigInteger v = IntStream.range(integerStart, integerEnd)
                         .mapToObj(i -> BigInteger.valueOf(Character.digit(expressionCharArray[i], 10)))
                         .reduce(BigInteger.ZERO, (result, digit) -> result.multiply(BigInteger.TEN).add(digit));
-                if (index < expressionCharArray.length - 1 && expressionCharArray[index] == '/') {
-                    int denominatorStart = index + 1;
-                    int denominatorEnd = denominatorStart;
-                    while (denominatorEnd < expressionCharArray.length && Character.isDigit(expressionCharArray[denominatorEnd]))
-                        ++denominatorEnd;
-                    if (denominatorEnd > denominatorStart) {
-                        BigInteger denominator = new BigInteger(new String(expressionCharArray, denominatorStart, denominatorEnd - denominatorStart));
-                        if (denominator.signum() == 0)
-                            throw new DevoreParseException("分母不能为0", baseIndex + tokenIndex);
-                        index = denominatorEnd;
-                        tokens.add(new SourceToken(DNumber.valueOf(negative ? v.negate() : v, denominator), baseIndex + tokenIndex));
-                        --index;
-                        continue;
-                    }
-                }
                 if (index >= expressionCharArray.length || expressionCharArray[index] != '.'
                         || index >= expressionCharArray.length - 1 || !Character.isDigit(expressionCharArray[index + 1])) {
                     --index;
