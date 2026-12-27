@@ -232,7 +232,7 @@ public class CoreModule extends DModule {
                     String file = name.toString();
                     Path path = Paths.get(file);
                     if (!Files.exists(path))
-                        throw new DevoreRuntimeException("模块 " + name + " 不存在.");
+                        throw new DevoreRuntimeException("模块 " + name + " 不存在");
                     try {
                         Env inEnvR = Env.newEnv();
                         inEnvR.setSecurity(DSecurity.inherited(env));
