@@ -13,6 +13,7 @@
 * [base64](Base64.md)：Base64编码与解码
 * [crypto](Crypto.md)：加密、解密及相关密码学工具
 * [os](OS.md)：操作系统信息、环境变量与系统调用能力
+* [file](File.md)：文件与目录的读写、查询和管理
 * [uuid](UUID.md)：UUID生成、解析与格式转换
 
 ## import

@@ -51,6 +51,7 @@ public class Env {
             new AbstractMap.SimpleEntry<>("base64", new Base64Module()),
             new AbstractMap.SimpleEntry<>("core", new CoreModule()),
             new AbstractMap.SimpleEntry<>("crypto", new CryptoModule()),
+            new AbstractMap.SimpleEntry<>("file", new FileModule()),
             new AbstractMap.SimpleEntry<>("math", new MathModule()),
             new AbstractMap.SimpleEntry<>("os", new OSModule()),
             new AbstractMap.SimpleEntry<>("regex", new RegexModule()),
