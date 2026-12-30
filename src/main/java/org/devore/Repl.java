@@ -483,9 +483,6 @@ public class Repl {
             case ":time":
                 printTimedEval(args);
                 return false;
-            case ":ast":
-                printAst(args);
-                return false;
             case ":modules":
                 this.out.println("可用模块: " + String.join(", ", new TreeSet<>(this.env.modules.keySet())));
                 return false;
@@ -613,41 +610,6 @@ public class Repl {
                     + String.format(Locale.ROOT, "  (耗时 %.3f ms)", elapsed / 1_000_000.0));
         } catch (DevoreRuntimeException e) {
             this.err.println(Devore.formatError(e));
-        } catch (RuntimeException e) {
-            this.err.println("错误: " + message(e));
-        }
-    }
-
-    /**
-     * 输出表达式的语法树
-     *
-     * @param code 表达式
-     */
-    private void printAst(String code) {
-        if (code.isEmpty()) {
-            this.err.println("用法: :ast <表达式>");
-            return;
-        }
-        try {
-            List<Form> forms = splitForms(stripComments(code));
-            if (forms.isEmpty()) {
-                this.out.println("(空)");
-                return;
-            }
-            for (Form form : forms) {
-                if (form.text.charAt(0) == '(' || form.text.charAt(0) == '[') {
-                    Ast ast = Parse.parse(Lexer.lexer(form.text, form.start));
-                    this.out.println(ast);
-                } else {
-                    List<Lexer.SourceToken> tokens = Lexer.lexer(form.text, form.start);
-                    for (Lexer.SourceToken token : tokens)
-                        this.out.println(format(token.token));
-                }
-            }
-        } catch (DevoreRuntimeException e) {
-            this.err.println(Devore.formatError(e));
-        } catch (DevoreParseException e) {
-            this.err.println("解析错误: " + e.getMessage());
         } catch (RuntimeException e) {
             this.err.println("错误: " + message(e));
         }
