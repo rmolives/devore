@@ -293,13 +293,13 @@ public class Repl {
                 break;
             int start = i;
             char c = code.charAt(i);
-            if (c == '(' || c == '[') {
+            if (c == '(' || c == '[')
                 i = scanBracketed(code, i);
-            } else if (c == ')' || c == ']') {
+            else if (c == ')' || c == ']')
                 throw new DevoreParseException("多余的右括号: " + c, i);
-            } else if (c == '"') {
+            else if (c == '"')
                 i = scanString(code, i);
-            } else {
+            else {
                 while (i < n) {
                     char ch = code.charAt(i);
                     if (Character.isWhitespace(ch) || ch == '(' || ch == '[' || ch == ')'
