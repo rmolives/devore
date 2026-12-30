@@ -183,13 +183,13 @@ public class Repl {
                     inString = false;
                 continue;
             }
-            if (c == ';') {
+            if (c == ';')
                 inComment = true;
-            } else if (c == '"') {
+            else if (c == '"')
                 inString = true;
-            } else if (c == '(' || c == '[') {
+            else if (c == '(' || c == '[')
                 brackets.push(c);
-            } else if (c == ')' || c == ']') {
+            else if (c == ')' || c == ']') {
                 if (brackets.isEmpty())
                     return false;
                 char left = brackets.pop();
@@ -340,11 +340,11 @@ public class Repl {
                 ++i;
                 continue;
             }
-            if (c == '"') {
+            if (c == '"')
                 inString = true;
-            } else if (c == '(' || c == '[') {
+            else if (c == '(' || c == '[')
                 stack.push(c);
-            } else if (c == ')' || c == ']') {
+            else if (c == ')' || c == ']') {
                 if (stack.isEmpty())
                     throw new DevoreParseException("多余的右括号: " + c, i);
                 char left = stack.pop();
