@@ -19,7 +19,7 @@
 java -jar build/libs/devore-0.1-alpha.jar
 ```
 
-REPL 支持多行输入、错误定位、历史记录（`~/.devore_history`）、最近三次求值结果（`*1`、`*2`、`*3`）以及常用命令：
+REPL 支持多行输入、错误定位、最近三次求值结果（`*1`、`*2`、`*3`）以及常用命令：
 
 ```text
 :help                显示帮助
@@ -30,7 +30,6 @@ REPL 支持多行输入、错误定位、历史记录（`~/.devore_history`）�
 :time <表达式>        显示求值耗时
 :ast <表达式>         显示语法树
 :modules             列出可用模块
-:history [clear]     查看或清空历史记录
 :reset               重置当前环境
 :quit                退出 REPL
 ```

@@ -18,8 +18,7 @@ public class Main {
         List<String> files = new ArrayList<>();
         boolean replRequested = args.length == 0;
         boolean interactive = false;
-        for (int i = 0; i < args.length; ++i) {
-            String arg = args[i];
+        for (String arg : args) {
             switch (arg) {
                 case "-h":
                 case "--help":
@@ -41,16 +40,6 @@ public class Main {
                 case "-q":
                 case "--quiet":
                     options.quiet = true;
-                    break;
-                case "--no-history":
-                    options.noHistory = true;
-                    break;
-                case "--history":
-                    if (i + 1 >= args.length) {
-                        System.err.println("选项 --history 需要一个文件路径");
-                        System.exit(1);
-                    }
-                    options.historyFile = Paths.get(args[++i]);
                     break;
                 default:
                     if (arg.startsWith("-") && !"-".equals(arg)) {
@@ -95,7 +84,5 @@ public class Main {
         System.out.println("  -r, --repl            启动 REPL");
         System.out.println("  -i, --interactive     执行文件后进入 REPL");
         System.out.println("  -q, --quiet           REPL 中不显示欢迎信息和提示符");
-        System.out.println("      --no-history      禁用 REPL 历史记录");
-        System.out.println("      --history <文件>  指定 REPL 历史记录文件");
     }
 }

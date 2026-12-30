@@ -19,7 +19,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,7 +27,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.stream.Collectors;
 
 /**
  * Devore 交互式解释器（REPL）
@@ -39,11 +37,8 @@ public class Repl {
      */
     public static class Options {
         public boolean quiet = false;              // 是否隐藏欢迎信息和提示符
-        public boolean noHistory = false;          // 是否禁用历史记录
-        public Path historyFile = null;            // 自定义历史记录文件
     }
 
-    private static final int HISTORY_LIMIT = 1000;
     private static final int PREVIEW_LIMIT = 100;
     private static final Set<String> CORE_BINDINGS = Collections.unmodifiableSet(Env.newEnv().keySet());
 
@@ -51,9 +46,7 @@ public class Repl {
     private final PrintStream out;
     private final PrintStream err;
     private final Options options;
-    private final List<String> history = new ArrayList<>();
     private final Deque<DToken> recentResults = new ArrayDeque<>();
-    private final Path historyPath;
     private Env env;
     private String lastLoadedFile = null;
 
@@ -72,21 +65,15 @@ public class Repl {
         this.out = out;
         this.err = err;
         this.options = options == null ? new Options() : options;
-        this.historyPath = resolveHistoryPath(this.options);
     }
 
     /**
      * 启动 REPL 主循环
      */
     public void run() {
-        loadHistory();
         if (!this.options.quiet)
             printBanner();
-        try {
-            loop();
-        } finally {
-            saveHistory();
-        }
+        loop();
     }
 
     /**
@@ -125,7 +112,6 @@ public class Repl {
                 if (trimmed.isEmpty() || trimmed.startsWith(";"))
                     continue;
                 if (trimmed.startsWith(":")) {
-                    addHistory(trimmed);
                     if (handleCommand(trimmed))
                         break;
                     continue;
@@ -142,7 +128,6 @@ public class Repl {
             String input = code.trim();
             if (input.isEmpty())
                 continue;
-            addHistory(input);
             evaluate(input);
         }
     }
@@ -504,9 +489,6 @@ public class Repl {
             case ":modules":
                 this.out.println("可用模块: " + String.join(", ", new TreeSet<>(this.env.modules.keySet())));
                 return false;
-            case ":history":
-                handleHistory(args);
-                return false;
             case ":version":
                 this.out.println(Devore.VERSION_MESSAGE);
                 return false;
@@ -543,7 +525,6 @@ public class Repl {
         this.out.println("  :time <表达式>             求值并显示耗时");
         this.out.println("  :ast <表达式>              显示表达式的语法树");
         this.out.println("  :modules                   列出可用模块");
-        this.out.println("  :history [clear]           显示或清空历史记录");
         this.out.println("  :version                   显示版本信息");
         this.out.println("输入提示:");
         this.out.println("  - 支持多行输入，括号或字符串未闭合时自动续行，:abort 可取消当前输入");
@@ -698,148 +679,6 @@ public class Repl {
         } catch (IOException e) {
             this.err.println("读取文件失败: " + pathString + ", " + message(e));
         }
-    }
-
-    /**
-     * 处理历史记录命令
-     *
-     * @param args 参数
-     */
-    private void handleHistory(String args) {
-        if ("clear".equalsIgnoreCase(args) || "-c".equals(args)) {
-            this.history.clear();
-            this.out.println("历史记录已清空.");
-            return;
-        }
-        if (this.history.isEmpty()) {
-            this.out.println("(无历史记录)");
-            return;
-        }
-        for (int i = 0; i < this.history.size(); ++i) {
-            String entry = this.history.get(i).replace("\n", "\n      ");
-            this.out.printf("%4d  %s%n", i + 1, entry);
-        }
-    }
-
-    /**
-     * 添加历史记录
-     *
-     * @param entry 输入内容
-     */
-    private void addHistory(String entry) {
-        if (entry.isEmpty())
-            return;
-        if (!this.history.isEmpty() && this.history.get(this.history.size() - 1).equals(entry))
-            return;
-        this.history.add(entry);
-        while (this.history.size() > HISTORY_LIMIT)
-            this.history.remove(0);
-    }
-
-    /**
-     * 解析历史记录文件路径
-     *
-     * @param options 选项
-     * @return 历史记录路径，禁用时返回 null
-     */
-    private static Path resolveHistoryPath(Options options) {
-        if (options.noHistory)
-            return null;
-        if (options.historyFile != null)
-            return options.historyFile;
-        String home = System.getProperty("user.home");
-        if (home == null || home.isEmpty())
-            return null;
-        return Paths.get(home, ".devore_history");
-    }
-
-    /**
-     * 读取历史记录
-     */
-    private void loadHistory() {
-        if (this.historyPath == null || !Files.isRegularFile(this.historyPath))
-            return;
-        try {
-            List<String> lines = Files.readAllLines(this.historyPath, StandardCharsets.UTF_8);
-            int start = Math.max(0, lines.size() - HISTORY_LIMIT);
-            for (int i = start; i < lines.size(); ++i) {
-                String entry = unescapeHistory(lines.get(i));
-                if (!entry.isEmpty())
-                    this.history.add(entry);
-            }
-        } catch (IOException ignored) {
-            // 历史记录读取失败不影响 REPL 使用
-        }
-    }
-
-    /**
-     * 保存历史记录
-     */
-    private void saveHistory() {
-        if (this.historyPath == null)
-            return;
-        try {
-            Path parent = this.historyPath.toAbsolutePath().getParent();
-            if (parent != null)
-                Files.createDirectories(parent);
-            List<String> lines = this.history.stream()
-                    .map(Repl::escapeHistory)
-                    .collect(Collectors.toList());
-            Files.write(this.historyPath, lines, StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
-        } catch (IOException ignored) {
-            // 历史记录保存失败不影响退出
-        }
-    }
-
-    /**
-     * 转义单条历史记录
-     *
-     * @param entry 历史记录
-     * @return 单行文本
-     */
-    private static String escapeHistory(String entry) {
-        return entry.replace("\\", "\\\\")
-                .replace("\r", "\\r")
-                .replace("\n", "\\n");
-    }
-
-    /**
-     * 还原单条历史记录
-     *
-     * @param line 单行文本
-     * @return 历史记录
-     */
-    private static String unescapeHistory(String line) {
-        StringBuilder builder = new StringBuilder();
-        boolean escaped = false;
-        for (int i = 0; i < line.length(); ++i) {
-            char c = line.charAt(i);
-            if (escaped) {
-                switch (c) {
-                    case 'n':
-                        builder.append('\n');
-                        break;
-                    case 'r':
-                        builder.append('\r');
-                        break;
-                    case '\\':
-                        builder.append('\\');
-                        break;
-                    default:
-                        builder.append(c);
-                        break;
-                }
-                escaped = false;
-            } else if (c == '\\') {
-                escaped = true;
-            } else {
-                builder.append(c);
-            }
-        }
-        if (escaped)
-            builder.append('\\');
-        return builder.toString();
     }
 
     /**
