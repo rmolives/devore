@@ -398,9 +398,8 @@ public class Repl {
                 if (c == '\n' || c == '\r') {
                     inComment = false;
                     builder.append(c);
-                } else {
+                } else
                     builder.append(' ');
-                }
             } else if (inString) {
                 builder.append(c);
                 if (escaped)
