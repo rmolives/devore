@@ -64,7 +64,7 @@ public class DSecurity {
      *
      * @param env 环境
      */
-    public static void checkRestrictThread(Env env, Restriction restriction) {
+    public static void checkRestrict(Env env, Restriction restriction) {
         Env temp = env;
         while (temp != null && (temp.security == null || !temp.security.contains(restriction)))
             temp = temp.father;
@@ -78,7 +78,7 @@ public class DSecurity {
      * @param env 环境
      */
     public static void checkRestrictThread(Env env) {
-        checkRestrictThread(env, Restriction.THREAD);
+        checkRestrict(env, Restriction.THREAD);
     }
 
     /**
@@ -87,7 +87,7 @@ public class DSecurity {
      * @param env 环境
      */
     public static void checkRestrictFile(Env env) {
-        checkRestrictThread(env, Restriction.FILE);
+        checkRestrict(env, Restriction.FILE);
     }
 
     /**
@@ -96,7 +96,7 @@ public class DSecurity {
      * @param env 环境
      */
     public static void checkRestrictExec(Env env) {
-        checkRestrictThread(env, Restriction.EXEC);
+        checkRestrict(env, Restriction.EXEC);
     }
 
     /**
@@ -105,7 +105,7 @@ public class DSecurity {
      * @param env 环境
      */
     public static void checkRestrictSecurity(Env env) {
-        checkRestrictThread(env, Restriction.SECURITY);
+        checkRestrict(env, Restriction.SECURITY);
     }
 
     /**
